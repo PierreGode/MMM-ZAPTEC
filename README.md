@@ -41,6 +41,8 @@ In MagicMirror/config/config.js
     updateInterval: 30000,
     lang: "sv",
     enableChargeHistory: true,
+    chargeHistoryScope: { chargerId: "YOUR_ZAPTEC_CHARGER_UUID" },
+    chargeHistoryDays: 30,
     charger: "all",
     showHistoryEntries: 5 
  }
@@ -55,6 +57,16 @@ or set to a specific charger number (1-99) to display data for only that charge,
 
 showHistoryEntries: 5 // define the max amount of charge history entries to show
 ```
+
+### Charge history
+
+When enabling history, choose exactly one scope using the Zaptec UUID (not the
+charger serial number): `{ chargerId: "…" }` for one charger,
+`{ installationId: "…" }` for an installation, or
+`{ authorizedUserId: "…" }` for the signed-in user's own sessions. Charger and
+installation history require owner access in Zaptec. The scope is independent of
+the `charger` status-display setting. `chargeHistoryDays` defaults to 30 (range 1–90).
+Missing scope or insufficient access affects only history, not charger status.
 
 yes sorry for username and password but the token only had a ttl of 24H / will find a resolition for this in the future.
 
