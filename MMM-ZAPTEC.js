@@ -6,6 +6,8 @@ Module.register("MMM-ZAPTEC", {
     updateInterval: 60000, // update every minute
     lang: "eng", // default language is Swedish
     enableChargeHistory: false, // by default, charge history is not displayed
+    chargeHistoryScope: null, // exactly one Zaptec ID when history is enabled
+    chargeHistoryDays: 30,
     showHistoryEntries: 5 // define the max amount of charge history entries to show
   },
 
@@ -80,19 +82,17 @@ getDom: function() {
 
     var chargeHistoryList = document.createElement("ul");
 
-    // Loop through the charge history data in reverse order
+    // The helper returns the most recently ended sessions first.
     var historyEntries = 0;
-    for (var i = this.chargeHistoryData.length - 1; i >= 0 && historyEntries < this.config.showHistoryEntries; i--) {
+    for (var i = 0; i < this.chargeHistoryData.length && historyEntries < this.config.showHistoryEntries; i++) {
       var charge = this.chargeHistoryData[i];
       var listItem = document.createElement("li");
 
-      // Convert StartDateTime to a JavaScript Date object and adjust for timezone difference
+      // Archived timestamps include a time zone; format them in the mirror's local time.
       var startDate = new Date(charge.StartDateTime);
-      startDate.setHours(startDate.getHours() + 2);
 
       // Convert EndDateTime to a JavaScript Date object and adjust for timezone difference
       var endDate = new Date(charge.EndDateTime);
-      endDate.setHours(endDate.getHours() + 2);
 
       // Format the start date and time using 24-hour format
       var formattedStartDate = new Intl.DateTimeFormat(undefined, {
@@ -136,12 +136,7 @@ scheduleUpdate: function(delay) {
     self.sendSocketNotification("GET_CHARGER_DATA", self.config);
   }, nextLoad);
 
-  // Request charge history data if enableChargeHistory is set to true
-  if (this.config.enableChargeHistory) {
-    setTimeout(function() {
-      self.sendSocketNotification("GET_CHARGE_HISTORY");
-    }, nextLoad);
-  }
+
 },
 
   // Handle notifications from node_helper
